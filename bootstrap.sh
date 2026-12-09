@@ -115,7 +115,7 @@ if ((backed_up)); then info "saved in ${BACKUP_DIR/#$HOME/~}"; else info "nothin
 step "Installing packages ($DISTRO)"
 if [[ $DISTRO == fedora ]]; then
   quiet $SUDO dnf install -y zsh git gh neovim tmux fzf zoxide bat ripgrep fd-find lazygit podman \
-    curl unzip tar findutils fontconfig util-linux
+    curl unzip tar findutils fontconfig util-linux util-linux-script
   $SUDO dnf install -y lsd >/dev/null 2>&1 || warn "lsd not available (ls aliases fall back to ls)"
   if ((GUI)); then
     quiet $SUDO dnf install -y dnf-plugins-core
