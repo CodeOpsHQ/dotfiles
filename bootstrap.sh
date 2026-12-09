@@ -231,14 +231,22 @@ info "${GIT_NAME:-"(no name set)"} <${GIT_EMAIL:-"no email set"}>, default branc
 step "Plugins"
 TPM="$HOME/.config/tmux/plugins/tpm"
 [[ -d $TPM ]] || git clone -q --depth 1 https://github.com/tmux-plugins/tpm "$TPM"
-timeout 300 "$TPM/bin/install_plugins" >/dev/null 2>&1 || warn "tmux plugins: some didn't install; press Ctrl-Space then I inside tmux to finish"
-info "tmux plugins"
+if timeout 300 "$TPM/bin/install_plugins" >/dev/null 2>&1; then
+  info "tmux plugins"
+else
+  warn "tmux plugins: some didn't install; press Ctrl-Space then I inside tmux to finish"
+fi
 # start zsh once (in a pseudo-terminal, up to its first prompt) so zinit downloads every plugin
 # and the prompt now, instead of on your first login
 if have script; then
   printf 'exit\n' | TERM=${TERM:-xterm-256color} timeout 300 script -qec 'zsh -i' /dev/null >/dev/null 2>&1 || true
 else
   timeout 300 zsh -ic 'exit' </dev/null >/dev/null 2>&1 || true
+fi
+# Powerlevel10k's gitstatusd helper (otherwise it's downloaded, with a message, on your first prompt)
+gitstatus_install="$HOME/.local/share/zinit/plugins/romkatv---powerlevel10k/gitstatus/install"
+if [[ $PROMPT_CHOICE == powerlevel10k && -f $gitstatus_install ]]; then
+  timeout 120 sh "$gitstatus_install" >/dev/null 2>&1 || true
 fi
 info "zsh plugins"
 
