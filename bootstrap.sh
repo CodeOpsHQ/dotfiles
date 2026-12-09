@@ -16,6 +16,8 @@
 #          --yes (no questions, use defaults)   --no-gui (skip Ghostty and the Nerd Font)
 set -euo pipefail
 USER=${USER:-$(id -un)}
+# a stalled download (bad Wi-Fi, a slow mirror) gives up after 30 s instead of hanging forever
+export GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=30
 
 REPO_URL="${DOTFILES_REPO:-https://github.com/CodeOpsHQ/dotfiles.git}"
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles}"
@@ -229,7 +231,7 @@ info "${GIT_NAME:-"(no name set)"} <${GIT_EMAIL:-"no email set"}>, default branc
 step "Plugins"
 TPM="$HOME/.config/tmux/plugins/tpm"
 [[ -d $TPM ]] || git clone -q --depth 1 https://github.com/tmux-plugins/tpm "$TPM"
-"$TPM/bin/install_plugins" >/dev/null 2>&1 || warn "tmux plugins: press prefix + I inside tmux to install them"
+timeout 300 "$TPM/bin/install_plugins" >/dev/null 2>&1 || warn "tmux plugins: some didn't install; press Ctrl-Space then I inside tmux to finish"
 info "tmux plugins"
 # start zsh once (in a pseudo-terminal, up to its first prompt) so zinit downloads every plugin
 # and the prompt now, instead of on your first login
