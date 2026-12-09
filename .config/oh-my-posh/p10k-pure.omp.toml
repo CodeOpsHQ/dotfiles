@@ -1,0 +1,89 @@
+#:schema https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json
+# Oh My Posh, styled exactly like the Powerlevel10k "Pure" setup in ~/.p10k.zsh
+# Loaded by ~/.config/zsh/prompt-oh-my-posh.zsh (it adds ❮ for vi normal mode).
+# Line 1: folder · git (branch, * when dirty, ⇣⇡)   ...   duration · virtualenv · user@host (SSH/root)
+# Line 2: ❯ (magenta; red after an error). Past prompts collapse to "❯ command".
+
+console_title_template = '{{ .Folder }}'
+version = 4
+
+[transient_prompt]
+  template = '❯ '
+  foreground = 'magenta'
+  foreground_templates = ['{{ if gt .Code 0 }}red{{ end }}']
+
+[upgrade]
+  source = 'cdn'
+  interval = '168h'
+  auto = false
+  notice = false
+
+[[blocks]]
+  type = 'prompt'
+  alignment = 'left'
+  newline = true
+
+  [[blocks.segments]]
+    template = '{{ .Path }}'
+    foreground = 'blue'
+    type = 'path'
+    style = 'plain'
+
+    [blocks.segments.options]
+      home_icon = '~'
+      style = 'full'
+
+  [[blocks.segments]]
+    template = ' {{ if .Detached }}@{{ trunc 8 .Commit.Sha }}{{ else }}{{ .Ref }}{{ end }}{{ if .Merge }} merge{{ end }}{{ if .Rebase }} rebase{{ end }}{{ if .CherryPick }} cherry-pick{{ end }}{{ if or .Working.Changed .Staging.Changed }}*{{ end }}{{ if or (gt .Ahead 0) (gt .Behind 0) }} <cyan>{{ if gt .Behind 0 }}⇣{{ end }}{{ if gt .Ahead 0 }}⇡{{ end }}</>{{ end }}'
+    foreground = '242'
+    type = 'git'
+    style = 'plain'
+
+    [blocks.segments.options]
+      fetch_status = true
+      fetch_upstream_icon = false
+
+[[blocks]]
+  type = 'prompt'
+  alignment = 'right'
+
+  [[blocks.segments]]
+    template = '{{ $t := div (add .Ms 500) 1000 }}{{ $d := div $t 86400 }}{{ $h := mod (div $t 3600) 24 }}{{ $m := mod (div $t 60) 60 }}{{ if gt $d 0 }}{{ $d }}d {{ end }}{{ if or (gt $d 0) (gt $h 0) }}{{ $h }}h {{ end }}{{ if or (gt $d 0) (gt $h 0) (gt $m 0) }}{{ $m }}m {{ end }}{{ mod $t 60 }}s '
+    foreground = 'yellow'
+    type = 'executiontime'
+    style = 'plain'
+
+    [blocks.segments.options]
+      threshold = 5000
+
+  [[blocks.segments]]
+    template = '{{ if .Venv }}{{ .Venv }} {{ end }}'
+    foreground = '242'
+    type = 'python'
+    style = 'plain'
+
+    [blocks.segments.options]
+      display_mode = 'environment'
+      fetch_version = false
+      fetch_virtual_env = true
+
+  [[blocks.segments]]
+    template = '{{ if or .SSHSession .Root }}{{ .UserName }}@{{ .HostName }} {{ end }}'
+    foreground = '242'
+    type = 'session'
+    style = 'plain'
+
+[[blocks]]
+  type = 'prompt'
+  alignment = 'left'
+  newline = true
+
+  [[blocks.segments]]
+    template = '❯ '
+    foreground = 'magenta'
+    type = 'status'
+    style = 'plain'
+    foreground_templates = ['{{ if gt .Code 0 }}red{{ end }}']
+
+    [blocks.segments.options]
+      always_enabled = true

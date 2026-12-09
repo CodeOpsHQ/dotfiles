@@ -7,10 +7,15 @@
 #                            /_/
 #
 #
+# Prompt: powerlevel10k (default), starship or oh-my-posh. All three look the same.
+# bootstrap.sh saves your choice here; change it any time:  echo starship > ~/.local/state/dotfiles/prompt
+DOTFILES_PROMPT=powerlevel10k
+[[ -r "${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/prompt" ]] && DOTFILES_PROMPT=$(<"${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/prompt")
+
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
 # Initialization code that may require console input (password prompts, [y/n]
 # confirmations, etc.) must go above this block; everything else may go below.
-if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+if [[ $DOTFILES_PROMPT == powerlevel10k && -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
@@ -26,8 +31,10 @@ fi
 # Source/Load zinit
 source "${ZINIT_HOME}/zinit.zsh"
 
-# Add in Powerlevel10k
-zinit ice depth=1; zinit light romkatv/powerlevel10k
+# Add in Powerlevel10k (only when it's the chosen prompt)
+if [[ $DOTFILES_PROMPT == powerlevel10k ]]; then
+  zinit ice depth=1; zinit light romkatv/powerlevel10k
+fi
 
 # Add in zsh plugins
 zinit light zsh-users/zsh-syntax-highlighting
@@ -54,8 +61,15 @@ autoload -Uz compinit && compinit
 
 zinit cdreplay -q
 
-# To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
-[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+# Load the prompt. Powerlevel10k: run `p10k configure` or edit ~/.p10k.zsh.
+# Starship (~/.config/starship/starship.toml) and Oh My Posh (~/.config/oh-my-posh/p10k-pure.omp.toml)
+# are styled to look exactly like the Powerlevel10k setup.
+export PATH="$HOME/.local/bin:$PATH"
+case $DOTFILES_PROMPT in
+  starship)   (( $+commands[starship] ))   && source ~/.config/zsh/prompt-starship.zsh ;;
+  oh-my-posh) (( $+commands[oh-my-posh] )) && source ~/.config/zsh/prompt-oh-my-posh.zsh ;;
+  *)          [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh ;;
+esac
 
 #######################################################
 # ZSH Basic Options
@@ -358,12 +372,11 @@ source ~/.config/zsh/zsh-syntax-highlightin-tokyonight.zsh
 #######################################################
 
 # Set up fzf key bindings and fuzzy completion
-source <(fzf --zsh)
+(( $+commands[fzf] )) && source <(fzf --zsh)
 
-Zoxide config for zsh plugins 
-eval "$(zoxide init --cmd cd zsh)"
+# Tmuxifier (only if installed)
+(( $+commands[tmuxifier] )) && eval "$(tmuxifier init -)"
 
-
-Tmuxifier config for zsh plugins  
-eval "$(tmuxifier init -)"
+# Zoxide: keep this last (zoxide warns when it isn't initialized at the end of ~/.zshrc)
+(( $+commands[zoxide] )) && eval "$(zoxide init --cmd cd zsh)"
 

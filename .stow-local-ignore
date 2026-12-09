@@ -1,0 +1,18 @@
+# GNU Stow's default ignore list, plus the bootstrap script (so `stow .` doesn't link it into ~)
+RCS
+.+,v
+CVS
+\.\#.+
+\.cvsignore
+\.svn
+_darcs
+\.hg
+\.git
+\.gitignore
+\.gitmodules
+.+~
+\#.*\#
+^/README.*
+^/LICENSE.*
+^/COPYING
+^/bootstrap\.sh

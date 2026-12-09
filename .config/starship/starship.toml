@@ -1,0 +1,100 @@
+# Starship, styled exactly like the Powerlevel10k "Pure" setup in ~/.p10k.zsh
+# Loaded by ~/.config/zsh/prompt-starship.zsh (it adds p10k's transient prompt, blank line and duration format).
+# Line 1: folder · git (branch, * when dirty, ⇣⇡)   ...   duration · virtualenv · user@host
+# Line 2: ❯ (magenta; red after an error; ❮ in vi normal mode)
+"$schema" = 'https://starship.rs/config-schema.json'
+
+add_newline = false  # the blank line is printed by prompt-starship.zsh (p10k skips it on the first prompt)
+format = """
+$directory\
+$git_branch\
+$git_commit\
+$git_state\
+${custom.git_dirty}\
+$git_status\
+$fill\
+${env_var.DOTFILES_CMD_DURATION}\
+$python\
+$username\
+$hostname 
+$character"""
+
+[fill]
+symbol = ' '
+style = ''
+
+[directory]
+style = 'blue'
+format = '[$path]($style)'
+truncation_length = 0
+truncate_to_repo = false
+home_symbol = '~'
+read_only = ''
+
+[git_branch]
+style = '242'
+format = ' [$branch]($style)'
+only_attached = true
+
+[git_commit]
+style = '242'
+format = ' [@$hash]($style)'
+commit_hash_length = 8
+only_detached = true
+tag_disabled = true
+
+[git_state]
+style = '242'
+format = ' [$state( $progress_current/$progress_total)]($style)'
+
+# p10k shows a single "*" for any change (staged, unstaged or untracked)
+[custom.git_dirty]
+when = 'test -n "$(git status --porcelain --ignore-submodules=dirty 2>/dev/null | head -c1)"'
+require_repo = true
+shell = ['sh']
+style = '242'
+format = '[*]($style)'
+
+[git_status]
+style = 'cyan'
+format = '( [$ahead_behind]($style))'
+ahead = '⇡'
+behind = '⇣'
+diverged = '⇣⇡'
+up_to_date = ''
+
+# Command duration in p10k's "1m 5s" format (Starship's own module prints "1m5s").
+# prompt-starship.zsh times each command and sets DOTFILES_CMD_DURATION when it took 5 s or more.
+[cmd_duration]
+disabled = true
+
+[env_var.DOTFILES_CMD_DURATION]
+variable = 'DOTFILES_CMD_DURATION'
+style = 'yellow'
+format = ' [$env_value]($style)'
+
+[python]
+style = '242'
+format = ' [$virtualenv]($style)'
+detect_extensions = []
+detect_files = []
+detect_folders = []
+
+[username]
+style_user = '242'
+style_root = 'white'
+format = ' [$user]($style)'
+show_always = false
+
+[hostname]
+style = '242'
+format = '[@$hostname]($style)'
+ssh_only = true
+
+[character]
+success_symbol = '[❯](purple)'
+error_symbol = '[❯](red)'
+vimcmd_symbol = '[❮](purple)'
+vimcmd_replace_one_symbol = '[❮](purple)'
+vimcmd_replace_symbol = '[❮](purple)'
+vimcmd_visual_symbol = '[❮](purple)'
