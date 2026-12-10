@@ -31,5 +31,9 @@ require("lazy").setup({
   -- colorscheme that will be used when installing plugins.
   install = { colorscheme = { "tokyonight-night" } },
   -- automatically check for plugin updates
-  checker = { enabled = true },
+  checker = { enabled = false },
+
+  pkg = {
+    timeout = 1600, -- Gives builds 5 minutes to finish instead of 2
+  },
 })
