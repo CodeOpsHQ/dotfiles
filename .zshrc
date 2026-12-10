@@ -378,5 +378,8 @@ source ~/.config/zsh/zsh-syntax-highlightin-tokyonight.zsh
 (( $+commands[tmuxifier] )) && eval "$(tmuxifier init -)"
 
 # Zoxide: keep this last (zoxide warns when it isn't initialized at the end of ~/.zshrc)
-(( $+commands[zoxide] )) && eval "$(zoxide init --cmd cd zsh)"
+if (( $+commands[zoxide] )); then
+  eval "$(zoxide init zsh --hook none)"  # z / zi (no second hook, so folders aren't counted twice)
+  eval "$(zoxide init --cmd cd zsh)"     # cd / cdi jump too
+fi
 
