@@ -10,6 +10,3 @@ window-padding-y = 5
 background-opacity = 0.98
 
 keybind = global:ctrl+grave_accent=toggle_quick_terminal
-
-# Set the command to execute on launch
-# command = "/home/kalid/.local/bin/ghostty-tmux"
