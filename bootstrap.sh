@@ -91,7 +91,7 @@ if [[ $GUI == auto ]]; then
   [[ -n ${WAYLAND_DISPLAY:-}${DISPLAY:-} ]] && GUI=1 || GUI=0
 fi
 
-printf '%sCodeOps HQ dotfiles%s · %s\n' "$bold" "$reset" "${PRETTY_NAME:-$DISTRO}"
+printf '%sCodeOps HQ dotfiles%s · %s\n' "$bold" "$reset" "${NAME:-$DISTRO}${VERSION_ID:+ $VERSION_ID}"
 
 # ---------------------------------------------------------------- 1. backup
 step "Backing up your current configs"
@@ -160,7 +160,12 @@ elif [[ -d $DOTFILES_DIR/.git ]]; then
   git -C "$DOTFILES_DIR" pull -q --ff-only || warn "couldn't update $DOTFILES_DIR (local changes?), using it as is"
   info "updated ${DOTFILES_DIR/#$HOME/~}"
 else
-  git clone -q --depth 1 "$REPO_URL" "$DOTFILES_DIR"
+  for try in 1 2 3; do  # a flaky connection shouldn't end the whole run
+    git clone -q --depth 1 "$REPO_URL" "$DOTFILES_DIR" && break
+    rm -rf "$DOTFILES_DIR"
+    (( try < 3 )) || die "couldn't download the dotfiles (check your connection and run this again)"
+    warn "download failed, trying again ($((try + 1))/3)"; sleep 3
+  done
   info "cloned to ${DOTFILES_DIR/#$HOME/~}"
 fi
 
