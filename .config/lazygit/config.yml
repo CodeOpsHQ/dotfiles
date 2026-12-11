@@ -28,3 +28,5 @@ gui:
     branchColorPatterns:
       '^main(/|$)': red
       '^master(/|$)': red
+git:
+  overrideGpg: true  # signed commits (SSH key, no passphrase) stay in LazyGit instead of jumping to the terminal
