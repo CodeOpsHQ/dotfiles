@@ -1,181 +1,104 @@
 /**
+ * Power menu: builds on launchers/launcher.rasi (colors, fonts, window,
+ * selected-element style) like notifications/notifications.rasi, so all
+ * three rofi menus look the same: a centered Tokyo Night panel, a header,
+ * and cards with the launcher's blue edge on the selected one.
  *
- * Author : Aditya Shakya (adi1090x)
- * Github : @adi1090x
- * 
- * Rofi Theme File
- * Rofi Version: 1.7.3
+ * The header title and the uptime are set at runtime by powermenu.sh
+ * (-theme-str), and the confirm dialog reuses this file with 2 columns.
  **/
 
-/*****----- Configuration -----*****/
-configuration {
-    show-icons:                 false;
-}
+@import "../launchers/launcher.rasi"
 
-/*****----- Global Properties -----*****/
-@import                          "shared/colors.rasi"
-@import                          "shared/fonts.rasi"
+configuration {
+    show-icons:                  false;
+}
 
 * {
-    /* Resolution : 1920x1080 */
-    box-spacing:                 50px;
-    box-margin:                  300px 250px;
-    box-padding:                 50px;
-    message-margin:              0px 400px;
-    inputbar-spacing:            0px;
-    list-spacing:                0px;
-    general-padding:             20px;
-    element-padding:             90px 10px;
-    element-radius:              80px;
-    general-radius:              100%;
-    element-font:                "feather 48";
+    card:                        #1F2335FF;
+    dim:                         #C0CAF580;
 }
 
-/*****----- Main Window -----*****/
+/*****----- Window: small centered panel -----*****/
 window {
-    /* properties for window widget */
-    transparency:                "real";
     location:                    center;
     anchor:                      center;
-    fullscreen:                  true;
-    width:                       1366px;
-    x-offset:                    0px;
-    y-offset:                    0px;
-
-    /* properties for all widgets */
-    enabled:                     true;
-    margin:                      0px;
-    padding:                     0px;
+    fullscreen:                  false;
+    width:                       640px;
     border:                      0px solid;
-    border-radius:               0px;
-    border-color:                @selected;
-    cursor:                      "default";
-    background-color:            @background;
+    border-radius:               10px;
 }
 
-/*****----- Main Box -----*****/
 mainbox {
-    enabled:                     true;
-    spacing:                     var(box-spacing);
-    margin:                      var(box-margin);
-    padding:                     var(box-padding);
-    border:                      0px solid;
-    border-radius:               var(element-radius);
-    border-color:                @selected;
-    background-color:            @background-alt;
-    children:                    [ "inputbar", "listview" ];
+    padding:                     16px;
+    spacing:                     12px;
+    children:                    [ "header", "listview" ];
 }
 
-/*****----- Inputbar -----*****/
-inputbar {
-    enabled:                     true;
-    spacing:                     var(inputbar-spacing);
-    margin:                      0px;
-    padding:                     0px;
-    border:                      0px;
-    border-radius:               0px;
-    border-color:                @selected;
-    background-color:            transparent;
-    text-color:                  @foreground;
-    children:                    [ "textbox-prompt-colon", "dummy", "prompt" ];
-}
-
-dummy {
-    background-color:            transparent;
-}
-
-textbox-prompt-colon {
-    enabled:                     true;
+/*****----- Header: title + uptime -----*****/
+header {
+    orientation:                 horizontal;
     expand:                      false;
-    str:                         "SYSTEM";
-    padding:                     var(general-padding);
-    border-radius:               var(general-radius);
-    background-color:            @background;
-    text-color:                  @urgent;
+    spacing:                     8px;
+    background-color:            transparent;
+    children:                    [ "textbox-title", "textbox-uptime" ];
 }
-prompt {
-    enabled:                     true;
-    padding:                     var(general-padding);
-    border-radius:               var(general-radius);
-    background-color:            @background;
-    text-color:                  @active;
-}
-
-/*****----- Message -----*****/
-message {
-    enabled:                     true;
-    margin:                      var(message-margin);
-    padding:                     var(general-padding);
-    border:                      0px;
-    border-radius:               var(general-radius);
-    border-color:                @selected;
-    background-color:            @background-alt;
-    text-color:                  @foreground;
-}
-textbox {
-    background-color:            inherit;
-    text-color:                  inherit;
+textbox-title {
+    expand:                      true;
+    content:                     "Power";
+    font:                        "Fira Sans Bold 15";
     vertical-align:              0.5;
-    horizontal-align:            0.5;
-    placeholder-color:           @foreground;
-    blink:                       true;
-    markup:                      true;
+    background-color:            transparent;
+    text-color:                  @foreground-colour;
 }
-error-message {
-    padding:                     var(general-padding);
-    border:                      0px solid;
-    border-radius:               var(general-radius);
-    border-color:                @selected;
-    background-color:            @background;
-    text-color:                  @foreground;
+textbox-uptime {
+    expand:                      false;
+    content:                     "";
+    font:                        "Fira Sans 11";
+    vertical-align:              0.5;
+    padding:                     6px 12px;
+    border-radius:               8px;
+    background-color:            @card;
+    text-color:                  @dim;
 }
 
-/*****----- Listview -----*****/
+/*****----- Cards -----*****/
 listview {
-    enabled:                     true;
     columns:                     5;
     lines:                       1;
     cycle:                       true;
     dynamic:                     true;
     scrollbar:                   false;
-    layout:                      vertical;
-    reverse:                     false;
     fixed-height:                true;
     fixed-columns:               true;
-    
-    spacing:                     var(list-spacing);
-    margin:                      0px;
-    padding:                     0px;
-    border:                      0px solid;
-    border-radius:               var(element-radius);
-    border-color:                @selected;
-    background-color:            @background;
-    text-color:                  @foreground;
-    cursor:                      "default";
-}
-
-/*****----- Elements -----*****/
-element {
-    enabled:                     true;
-    spacing:                     0px;
-    margin:                      0px;
-    padding:                     var(element-padding);
-    border:                      0px solid;
-    border-radius:               var(element-radius);
-    border-color:                @selected;
+    spacing:                     10px;
+    padding:                     10px;
+    border:                      2px solid;
+    border-radius:               10px;
+    border-color:                @border-colour;
     background-color:            transparent;
-    text-color:                  @foreground;
+}
+element {
+    padding:                     18px 6px 14px 6px;
+    border:                      0px;
+    border-radius:               10px;
     cursor:                      pointer;
 }
+element normal.normal,
+element alternate.normal {
+    background-color:            @card;
+    text-color:                  @foreground-colour;
+}
+element selected.normal {                         /* like the launcher's selected app */
+    background-color:            @card;
+    text-color:                  @foreground-colour;
+    border:                      0px 2px 2px 0px solid;
+    border-color:                @selected;
+}
 element-text {
-    font:                        var(element-font);
+    horizontal-align:            0.5;
+    vertical-align:              0.5;
     background-color:            transparent;
     text-color:                  inherit;
     cursor:                      inherit;
-    vertical-align:              0.5;
-    horizontal-align:            0.5;
-}
-element selected.normal {
-    background-color:            var(selected);
-    text-color:                  var(background);
 }
