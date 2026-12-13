@@ -278,6 +278,22 @@ window#waybar.empty #window {
     border-radius: 10px;
 }
 
+#custom-notifications {
+    padding: 5px 10px;
+    margin: 8px 0 8px 5px;
+    border-radius: 10px;
+    background-color: @surface0;
+    color: @blue;
+}
+
+#custom-notifications.empty {
+    color: @overlay0;
+}
+
+#custom-notifications.dnd {
+    color: @red;
+}
+
 #custom-launcher,
 #custom-power {
     background-color: @blue;

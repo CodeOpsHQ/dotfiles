@@ -1,0 +1,138 @@
+/**
+ * Notification center — builds on launchers/launcher.rasi (colors, fonts,
+ * inputbar) and restyles it as a panel with a header, buttons and cards.
+ * The launcher file itself is untouched.
+ *
+ * Button text/colors for DND are set at runtime by notifications.sh
+ * via -theme-str.
+ **/
+
+@import "../launchers/launcher.rasi"
+
+/* Extra Tokyo Night shades used only here */
+* {
+    accent:                      #7AA2F7FF;
+    card:                        #1F2335FF;
+    dim:                         #C0CAF580;
+}
+
+/*****----- Window: panel in the top-right corner -----*****/
+window {
+    location:                    north east;
+    anchor:                      north east;
+    x-offset:                    -10px;
+    y-offset:                    10px;
+    width:                       460px;
+    border:                      0px solid;      /* like the launcher: no outer border */
+    border-radius:               10px;
+}
+
+mainbox {
+    padding:                     16px;
+    spacing:                     12px;
+    children:                    [ "header", "inputbar", "message", "listview", "textbox-hint" ];
+}
+
+/*****----- Header: title + buttons -----*****/
+header {
+    orientation:                 horizontal;
+    expand:                      false;
+    spacing:                     8px;
+    background-color:            transparent;
+    children:                    [ "textbox-title", "button-dnd", "button-clear" ];
+}
+textbox-title {
+    expand:                      true;
+    content:                     "Notifications";
+    font:                        "Fira Sans Bold 15";
+    vertical-align:              0.5;
+    background-color:            transparent;
+    text-color:                  @foreground-colour;
+}
+button-dnd,
+button-clear {
+    expand:                      false;
+    padding:                     6px 12px;
+    border:                      0px;
+    border-radius:               8px;
+    vertical-align:              0.5;
+    horizontal-align:            0.5;
+    background-color:            @card;
+    text-color:                  @foreground-colour;
+    cursor:                      pointer;
+}
+button-dnd {
+    content:                     " DND";
+    action:                      "kb-custom-2";
+}
+button-clear {
+    content:                     " Clear all";
+    action:                      "kb-custom-3";
+    text-color:                  @urgent;
+}
+
+/*****----- Search -----*****/
+inputbar {
+    margin:                      0px;
+}
+entry {
+    placeholder:                 "Search notifications...";
+}
+
+/*****----- Empty state -----*****/
+message {
+    margin:                      0px;
+}
+textbox {
+    padding:                     24px 10px;
+    horizontal-align:            0.5;
+    text-color:                  @foreground-colour;
+}
+
+/*****----- Cards -----*****/
+listview {
+    columns:                     1;
+    lines:                       5;
+    fixed-height:                true;
+    dynamic:                     true;
+    scrollbar:                   false;
+    spacing:                     8px;
+    padding:                     10px;           /* framed like the launcher's list */
+    border:                      2px solid;
+    border-radius:               10px;
+    border-color:                @border-colour;
+}
+element {
+    padding:                     12px;
+    spacing:                     12px;
+    border:                      0px;
+    border-radius:               10px;
+}
+element normal.normal,
+element alternate.normal {
+    background-color:            @card;
+    text-color:                  @foreground-colour;
+}
+element selected.normal {                         /* like the launcher's selected app */
+    background-color:            @card;
+    text-color:                  @foreground-colour;
+    border:                      0px 2px 2px 0px solid;
+    border-color:                @selected;
+}
+element-icon {
+    size:                        36px;
+    vertical-align:              0.5;
+}
+element-text {
+    vertical-align:              0.5;
+}
+
+/*****----- Footer hint -----*****/
+textbox-hint {
+    expand:                      false;
+    content:                     "Enter open  ·  Alt+D delete  ·  Alt+N DND  ·  Alt+C clear";
+    font:                        "Fira Sans 9";
+    horizontal-align:            0.5;
+    background-color:            transparent;
+    text-color:                  @dim;
+}

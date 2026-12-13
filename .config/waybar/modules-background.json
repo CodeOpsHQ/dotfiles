@@ -243,6 +243,15 @@
     "on-click": "ghostty -e sudo pacman -Syu", // update system
     "signal": 8
   },
+  "custom/notifications": {
+    "exec": "~/.config/rofi/notifications/notifications.sh --waybar",
+    "return-type": "json",
+    "interval": 5,
+    "signal": 9, // refreshed instantly by notifications.sh via pkill -RTMIN+9
+    "on-click": "~/.config/rofi/notifications/notifications.sh",
+    "on-click-right": "dunstctl set-paused toggle; pkill -RTMIN+9 waybar",
+    "on-click-middle": "dunstctl history-clear; pkill -RTMIN+9 waybar"
+  },
   "custom/power": {
     "format": "⏻",
     // "on-click": "wlogout -p layer-shell",

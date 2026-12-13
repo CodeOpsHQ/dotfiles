@@ -31,6 +31,7 @@
     "battery",
     "network",
     "idle_inhibitor",
+    "custom/notifications",
     "custom/power"
   ],
 
