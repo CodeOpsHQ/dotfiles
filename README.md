@@ -35,6 +35,8 @@ stow .
 
 This links everything, including the desktop configs (Sway, Waybar, Rofi).
 
+The desktop configs also need: `sway`, `waybar`, `rofi` (the Wayland build; on older Ubuntu/Fedora it is the `rofi-wayland` package), `dunst`, `jq` (the notification center), `swaylock`, `swayidle`, Font Awesome 7 (Waybar and Rofi icons) and, optionally, `playerctl` (the power menu pauses media before suspend).
+
 ## Contributing
 
 If you have any suggestions or find any bugs, please open an issue or pull request on GitHub.
