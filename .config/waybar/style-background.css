@@ -23,7 +23,7 @@
     color: @text;
     border: 0;
     padding: 0 0;
-    font-family: "Fira Sans Semibold", "Font Awesome 6 Free", FontAwesome, Roboto, Helvetica, Arial, sans-serif;
+    font-family: "Fira Sans Semibold", "Font Awesome 7 Free", "Font Awesome 6 Free", FontAwesome, Roboto, Helvetica, Arial, sans-serif;
     transition: all 0.5s ease;
 }
 
