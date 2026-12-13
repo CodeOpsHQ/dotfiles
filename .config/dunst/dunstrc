@@ -134,7 +134,9 @@
 
     ### Text ###
 
-    font = "Fira Sans" 11
+    # Icon fonts listed after the text font: otherwise fontconfig may pick
+    # another font (e.g. Jomolhari) for Nerd Font / Font Awesome glyphs.
+    font = Fira Sans, Hack Nerd Font, Font Awesome 7 Free 11
 
     # The spacing between lines.  If the height is smaller than the
     # font height, it will get raised to the font height.
