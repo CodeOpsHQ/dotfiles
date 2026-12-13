@@ -1,0 +1,32 @@
+# swaylock: Tokyo Night (the same colors as Waybar, Rofi and dunst)
+# Used by swayidle, the Mod+F1 lock and the rofi power menu (`swaylock -f`).
+image=$HOME/.config/backgrounds/001.jpg
+scaling=fill
+color=1a1b26
+
+font=Hack Nerd Font Mono
+font-size=24
+indicator-radius=110
+indicator-thickness=8
+show-failed-attempts
+ignore-empty-password
+
+inside-color=1a1b26cc
+ring-color=7aa2f7
+key-hl-color=9ece6a
+bs-hl-color=f7768e
+line-color=00000000
+separator-color=00000000
+text-color=c0caf5
+
+inside-clear-color=1a1b26cc
+ring-clear-color=bb9af7
+text-clear-color=bb9af7
+
+inside-ver-color=1a1b26cc
+ring-ver-color=e0af68
+text-ver-color=e0af68
+
+inside-wrong-color=1a1b26cc
+ring-wrong-color=f7768e
+text-wrong-color=f7768e
