@@ -125,8 +125,29 @@ if [[ $DISTRO == fedora ]]; then
 else
   export DEBIAN_FRONTEND=noninteractive
   quiet $SUDO apt-get update
-  quiet $SUDO apt-get install -y zsh git neovim tmux fzf zoxide bat ripgrep fd-find lazygit podman \
-    curl wget unzip tar ca-certificates fontconfig bsdutils
+  # Try the full batch first, including lazygit (packaged since Ubuntu 25.04).
+  # On 24.04-based distros — and their derivatives such as Linux Mint 22.x —
+  # lazygit isn't published at all, and one unknown package would abort the
+  # whole run (set -e). In that case retry without it and install lazygit from
+  # the official upstream binary instead.
+  if ! quiet $SUDO apt-get install -y zsh git neovim tmux fzf zoxide bat ripgrep fd-find lazygit podman \
+    curl wget unzip tar ca-certificates fontconfig bsdutils; then
+    quiet $SUDO apt-get install -y zsh git neovim tmux fzf zoxide bat ripgrep fd-find podman \
+      curl wget unzip tar ca-certificates fontconfig bsdutils
+    if ! have lazygit; then
+      LG_VER=$(curl -fsSL https://api.github.com/repos/jesseduffield/lazygit/releases/latest | grep -Po '"tag_name": *"v\K[^"]*' || true)
+      tmp=$(mktemp -d)
+      if [[ -n $LG_VER ]] && curl -fsLo "$tmp/lazygit.tar.gz" \
+          "https://github.com/jesseduffield/lazygit/releases/download/v${LG_VER}/lazygit_${LG_VER}_Linux_x86_64.tar.gz" \
+          && tar xf "$tmp/lazygit.tar.gz" -C "$tmp" lazygit; then
+        mkdir -p "$HOME/.local/bin" && mv "$tmp/lazygit" "$HOME/.local/bin/lazygit"
+        info "lazygit v${LG_VER} -> ~/.local/bin (official binary)"
+      else
+        warn "lazygit not installed — install it later: https://github.com/jesseduffield/lazygit#ubuntu"
+      fi
+      rm -rf "$tmp"
+    fi
+  fi
   $SUDO apt-get install -y lsd >/dev/null 2>&1 || warn "lsd not available (ls aliases fall back to ls)"
   # gh: the Ubuntu archive's version is too old to work, so use GitHub's official apt repo
   if ! have gh || [[ $(gh --version | head -1) == *" 2.4"[0-6]* ]]; then
