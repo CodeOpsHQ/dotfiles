@@ -365,7 +365,7 @@ function random_bars() {
 #######################################################
 # ZSH Syntax highlighting
 #######################################################
-source ~/.config/zsh/zsh-syntax-highlightin-tokyonight.zsh
+source ~/.config/zsh/zsh-syntax-highlighting-tokyonight.zsh
 
 #######################################################
 # Shell integrations
