@@ -306,7 +306,10 @@
     # * context_all: Open context menu for all notifications.
     # These values can be strung together for each mouse event, and
     # will be executed in sequence.
-    mouse_left_click = do_action, open_url, close_current
+    # Left click: the app's action; with no action, dunst opens the context menu, which
+    # opens a single link directly (2+ links: the rofi menu). Adding open_url here would
+    # open a single link twice.
+    mouse_left_click = do_action, close_current
     mouse_middle_click = context
     mouse_right_click = close_all
 
