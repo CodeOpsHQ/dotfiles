@@ -23,7 +23,7 @@
     color: @text;
     border: 0;
     padding: 0 0;
-    font-family: "Fira Sans Semibold", "Font Awesome 6 Free", FontAwesome, Roboto, Helvetica, Arial, sans-serif;
+    font-family: "Fira Sans Semibold", "Font Awesome 7 Free", "Font Awesome 6 Free", FontAwesome, Roboto, Helvetica, Arial, sans-serif;
 }
 
 window#waybar {
@@ -276,6 +276,22 @@ window#waybar.empty #window {
 #tray {
     margin: 8px 10px;
     border-radius: 10px;
+}
+
+#custom-notifications {
+    padding: 5px 10px;
+    margin: 8px 0 8px 5px;
+    border-radius: 10px;
+    background-color: @surface0;
+    color: @blue;
+}
+
+#custom-notifications.empty {
+    color: @overlay0;
+}
+
+#custom-notifications.dnd {
+    color: @red;
 }
 
 #custom-launcher,
