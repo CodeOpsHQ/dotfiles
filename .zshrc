@@ -372,7 +372,15 @@ source ~/.config/zsh/zsh-syntax-highlighting-tokyonight.zsh
 #######################################################
 
 # Set up fzf key bindings and fuzzy completion
-(( $+commands[fzf] )) && source <(fzf --zsh)
+if (( $+commands[fzf] )); then
+  source <(command fzf --zsh 2>/dev/null)
+  if (( ! $+widgets[fzf-history-widget] )); then  # fzf older than 0.48 (Ubuntu 24.04): load the files from its package
+    for fzf_file in /usr/share/doc/fzf/examples/{key-bindings,completion}.zsh; do
+      [[ -r $fzf_file ]] && source "$fzf_file"
+    done
+    unset fzf_file
+  fi
+fi
 
 # Tmuxifier (only if installed)
 (( $+commands[tmuxifier] )) && eval "$(tmuxifier init -)"
