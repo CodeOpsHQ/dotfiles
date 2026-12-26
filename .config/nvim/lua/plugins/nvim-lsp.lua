@@ -108,7 +108,9 @@ return {
           --  the definition of its *type*, not where it was *defined*.
           map('gt', function() Snacks.picker.lsp_type_definitions() end, '[G]oto [T]ype Definition')
 
-          map("<C-h>", function() vim.lsp.buf.signature_help() end, 'Signature [H]elp', { 'n', 'i' })
+          -- Insert mode only: in normal mode <C-h> moves to the left split (config/keymaps.lua)
+          map('<C-h>', vim.lsp.buf.signature_help, 'Signature [H]elp', 'i')
+          map('<leader>cs', vim.lsp.buf.signature_help, '[C]ode [S]ignature help')
 
           -- This function resolves a difference between neovim nightly (version 0.11) and stable (version 0.10)
           ---@param client vim.lsp.Client
