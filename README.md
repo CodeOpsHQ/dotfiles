@@ -9,9 +9,9 @@ bash <(curl -fsSL https://raw.githubusercontent.com/CodeOpsHQ/dotfiles/main/boot
 
 Read [`bootstrap.sh`](bootstrap.sh) before you run it. It:
 
-1. **backs up** every config it's about to replace to `~/.dotfiles-backup/<date>/` (nothing is deleted),
-2. installs the tools with `dnf` (Fedora) or `apt` (Ubuntu): zsh, git, gh, neovim, tmux, fzf, zoxide, bat, ripgrep, fd, lazygit, podman (and Ghostty + the Hack Nerd Font on a desktop),
-3. clones this repo to `~/dotfiles` and links the dev configs (zsh, nvim, tmux, ghostty, kitty, lazygit, yazi, the prompts),
+1. checks which tools your distro's packages can provide. If one is missing or too old, it shows you a list and **asks before it installs anything from outside them** (table below),
+2. installs the tools with `dnf` (Fedora) or `apt` (Ubuntu): zsh, git, gh, neovim, tmux, fzf, zoxide, bat, ripgrep, fd, lazygit, podman, a C compiler, Node.js and the tree-sitter CLI (and Ghostty + the Hack Nerd Font on a desktop),
+3. clones this repo to `~/dotfiles`, **backs up** every config it's about to replace to `~/.dotfiles-backup/<date>/` (nothing is deleted) and links the dev configs (zsh, nvim, tmux, ghostty, kitty, lazygit, yazi, the prompts),
 4. asks which **prompt** you want. All three look exactly the same:
    - **Powerlevel10k** (my prompt; on [very limited support](https://github.com/romkatv/powerlevel10k): no new features, most bugs won't be fixed)
    - **Starship** (`.config/starship/starship.toml`)
@@ -19,7 +19,20 @@ Read [`bootstrap.sh`](bootstrap.sh) before you run it. It:
 5. asks for your Git name and email (never stored in this repo),
 6. installs the tmux and zsh plugins and makes zsh your shell.
 
-It's safe to run again. Options: `--prompt powerlevel10k|starship|oh-my-posh`, `--name`, `--email`, `--yes` (no questions), `--no-gui`.
+It's safe to run again. Options: `--prompt powerlevel10k|starship|oh-my-posh`, `--name`, `--email`, `--yes` (no questions, and yes to the tools from outside the packages), `--no-gui`.
+
+**From outside the packages, only if you say yes:**
+
+| Tool | When | From |
+|---|---|---|
+| Neovim | your packages have a version older than 0.13 (every Ubuntu release today) | [neovim/neovim](https://github.com/neovim/neovim/releases) |
+| tree-sitter CLI | older than 0.26.1 | [tree-sitter/tree-sitter](https://github.com/tree-sitter/tree-sitter/releases) |
+| LazyGit | not in your packages (Ubuntu 24.04) | [jesseduffield/lazygit](https://github.com/jesseduffield/lazygit/releases) |
+| GitHub CLI | older than 2.47 (Ubuntu) | its official apt repo, [cli.github.com](https://cli.github.com) |
+| Hack Nerd Font | on a desktop | [ryanoasis/nerd-fonts](https://github.com/ryanoasis/nerd-fonts/releases) |
+| Ghostty | on a Fedora desktop | COPR `scottames/ghostty`, a community package |
+
+Neovim, tree-sitter and LazyGit are checked against their official checksums and go to `~/.local`, so your system's own versions stay as they are. Say no to Neovim and your current Neovim config isn't touched.
 
 Switch prompts later: `echo starship > ~/.local/state/dotfiles/prompt` (or `powerlevel10k`, `oh-my-posh`), then open a new terminal.
 
@@ -37,7 +50,7 @@ This links everything, including the desktop configs (Sway, Waybar, Rofi).
 
 The desktop configs also need: `sway`, `waybar`, `rofi` (the Wayland build; on older Ubuntu/Fedora it is the `rofi-wayland` package), `dunst`, `jq` (the notification center), `swaylock`, `swayidle`, Font Awesome 7 (Waybar and Rofi icons) and, optionally, `playerctl` (the power menu pauses media before suspend).
 
-The Neovim config needs **Neovim 0.13 or newer** (check with `nvim --version`; some Ubuntu releases ship an older one), a C compiler, the `tree-sitter` CLI, Node.js, `curl` and `tar`. To try it next to your own config, without touching yours:
+The Neovim config needs **Neovim 0.13 or newer** (check with `nvim --version`; Ubuntu's packages have an older one), a C compiler, the `tree-sitter` CLI (0.26.1 or newer), Node.js with npm, `git`, `ripgrep`, `curl`, `tar` and `unzip`. To try it next to your own config, without touching yours:
 
 ```bash
 git clone https://github.com/CodeOpsHQ/dotfiles ~/codeops
