@@ -58,9 +58,10 @@ return {
           --
           -- In this case, we create a function that lets us more easily define mappings specific
           -- for LSP related items. It sets the mode, buffer and description for us each time.
-          local map = function(keys, func, desc, mode)
+          local map = function(keys, func, desc, mode, opts)
             mode = mode or 'n'
-            vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = 'LSP: ' .. desc })
+            opts = vim.tbl_extend('force', { buffer = event.buf, desc = 'LSP: ' .. desc }, opts or {})
+            vim.keymap.set(mode, keys, func, opts)
           end
 
           -- Rename the variable under your cursor.
@@ -73,8 +74,13 @@ return {
 
           map('<leader>cd', vim.lsp.buf.hover, '[C]ode [D]ocumentation', { 'n', 'x' })
 
+          -- Run the code lens on this line (Neovim's own key is "grx").
+          map('<leader>cl', vim.lsp.codelens.run, '[C]ode [L]ens')
+
           -- Find references for the word under your cursor.
-          map('gr', function() Snacks.picker.lsp_references() end, '[G]oto [R]eferences')
+          --  nowait: Neovim has its own keys that start with "gr" (grn, gra, grr, ...).
+          --  Without it, a slowly typed "gr" waits for another key.
+          map('gr', function() Snacks.picker.lsp_references() end, '[G]oto [R]eferences', 'n', { nowait = true })
 
           -- Jump to the implementation of the word under your cursor.
           --  Useful when your language has ways of declaring types without an actual implementation.

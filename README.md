@@ -37,6 +37,14 @@ This links everything, including the desktop configs (Sway, Waybar, Rofi).
 
 The desktop configs also need: `sway`, `waybar`, `rofi` (the Wayland build; on older Ubuntu/Fedora it is the `rofi-wayland` package), `dunst`, `jq` (the notification center), `swaylock`, `swayidle`, Font Awesome 7 (Waybar and Rofi icons) and, optionally, `playerctl` (the power menu pauses media before suspend).
 
+The Neovim config needs **Neovim 0.13 or newer** (check with `nvim --version`; some Ubuntu releases ship an older one), a C compiler, the `tree-sitter` CLI, Node.js, `curl` and `tar`. To try it next to your own config, without touching yours:
+
+```bash
+git clone https://github.com/CodeOpsHQ/dotfiles ~/codeops
+ln -s ~/codeops/.config/nvim ~/.config/codeops
+NVIM_APPNAME=codeops nvim   # then run :MasonToolsInstall once
+```
+
 ## Contributing
 
 If you have any suggestions or find any bugs, please open an issue or pull request on GitHub.

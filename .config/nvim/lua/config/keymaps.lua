@@ -7,9 +7,13 @@
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 
--- Clear highlights on search when pressing <Esc> in normal mode
---  See `:help hlsearch`
-vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
+-- Clear search highlights and extra cursors when pressing <Esc> in normal mode
+--  (Nvim 0.13 clears multicursors with <C-l>, but <C-l> moves between splits here)
+--  See `:help hlsearch` and `:help multicursor`
+vim.keymap.set('n', '<Esc>', function()
+  vim.cmd.nohlsearch()
+  vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace('nvim.multicursor'), 0, -1)
+end, { desc = 'Clear search highlight and extra cursors' })
 
 vim.keymap.set('x', 'p', '"_dP', { desc = 'Paste without yanking' })
 

@@ -25,6 +25,30 @@ return {
 				opts = {},
 			},
 		},
+		-- Load oil when a folder is opened (`nvim .`, `:edit folder`), not only with "-".
+		init = function()
+			-- oil replaces both built-in file browsers
+			vim.g.loaded_netrw = 1
+			vim.g.loaded_netrwPlugin = 1
+			vim.g.loaded_nvim_dir_plugin = 1
+
+			if vim.fn.argc() > 0 and vim.fn.isdirectory(vim.fn.argv(0)) == 1 then
+				require("oil")
+				return
+			end
+			vim.api.nvim_create_autocmd("BufNew", {
+				group = vim.api.nvim_create_augroup("load-oil-for-folders", { clear = true }),
+				callback = function(args)
+					if package.loaded["oil"] then
+						return true -- oil is loaded: remove this autocmd
+					end
+					if args.file ~= "" and vim.fn.isdirectory(args.file) == 1 then
+						require("oil")
+						return true
+					end
+				end,
+			})
+		end,
 		keys = {
 			{
 				"-",
@@ -37,7 +61,7 @@ return {
 	},
 	{
 		"refractalize/oil-git-status.nvim",
-		event = "VeryLazy",
+		ft = "oil",
 		dependencies = {
 			"stevearc/oil.nvim",
 		},
@@ -45,12 +69,12 @@ return {
 	},
 	{
 		"benomahony/oil-git.nvim",
-		event = "VeryLazy",
+		ft = "oil",
 		dependencies = { "stevearc/oil.nvim" },
 	},
 	{
 		"JezerM/oil-lsp-diagnostics.nvim",
-		event = "VeryLazy",
+		ft = "oil",
 		dependencies = { "stevearc/oil.nvim" },
 		opts = {},
 	},
