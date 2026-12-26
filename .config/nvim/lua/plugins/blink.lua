@@ -30,7 +30,6 @@ return { -- Autocompletion
         opts = {},
       },
       'folke/lazydev.nvim',
-      'Exafunction/codeium.nvim',
     },
     --- @module 'blink.cmp'
     --- @type blink.cmp.Config
@@ -59,6 +58,18 @@ return { -- Autocompletion
         -- See :h blink-cmp-config-keymap for defining your own keymap
         preset = 'default',
         ["<Enter>"] = { "accept", "fallback" },
+        ["<Tab>"] = {
+          function()
+            local s = require("copilot.suggestion")
+            if s.is_visible() then
+              s.accept()
+              return true
+            end
+          end,
+          "snippet_forward",
+          "fallback",
+        },
+
 
         -- For more advanced Luasnip keymaps (e.g. selecting choice nodes, expansion) see:
         --    https://github.com/L3MON4D3/LuaSnip?tab=readme-ov-file#keymaps
