@@ -156,6 +156,20 @@ fi
 
 printf '%sCodeOps HQ dotfiles%s · %s\n' "$bold" "$reset" "${NAME:-$DISTRO}${VERSION_ID:+ $VERSION_ID}"
 
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || true)
+if [[ -n $here && -f $here/bootstrap.sh && -d $here/.git ]]; then DOTFILES_DIR=$here; else here=""; fi
+
+# You may have a ~/dotfiles of your own. Only a copy of this repo is used; anything else is never touched
+address() { sed -E 's#^(https?://|ssh://)?([^@/]*@)?##; s#^([^/:]+):#\1/#; s#(\.git)?/*$##' <<<"${1,,}"; }   # https or ssh: the same
+if [[ -z $here && -n $(ls -A "$DOTFILES_DIR" 2>/dev/null) ]]; then
+  origin=$(sed -n '/^\[remote "origin"\]/,/^\[/s/^[[:space:]]*url = //p' "$DOTFILES_DIR/.git/config" 2>/dev/null | head -n 1 || true)
+  if [[ $(address "$origin") != "$(address "$REPO_URL")" ]]; then
+    info "There is already a $DOTFILES_DIR, and it isn't a copy of $(address "$REPO_URL")."
+    info "Rename it, or use another folder: put DOTFILES_DIR=~/codeopshq-dotfiles in front of the command."
+    die "stopped, nothing was changed"
+  fi
+fi
+
 # ---------------------------------------------------------------- 1. what's outside the packages?
 step "Checking what ${NAME:-$DISTRO}'s packages offer"
 mkdir -p "$HOME/.local/bin"
@@ -349,17 +363,14 @@ fi
 
 # ---------------------------------------------------------------- 3. repo
 step "Getting the dotfiles"
-here=$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || true)
-if [[ -n $here && -f $here/bootstrap.sh && -d $here/.git ]]; then
-  DOTFILES_DIR=$here
+if [[ -n $here ]]; then
   info "using $DOTFILES_DIR"
 elif [[ -d $DOTFILES_DIR/.git ]]; then
   git -C "$DOTFILES_DIR" pull -q --ff-only || warn "couldn't update $DOTFILES_DIR (local changes?), using it as is"
   info "updated ${DOTFILES_DIR/#$HOME/~}"
 else
   for try in 1 2 3; do  # a flaky connection shouldn't end the whole run
-    git clone -q --depth 1 "$REPO_URL" "$DOTFILES_DIR" && break
-    rm -rf "$DOTFILES_DIR"
+    git clone -q --depth 1 "$REPO_URL" "$DOTFILES_DIR" && break   # if it fails, Git cleans up after itself
     (( try < 3 )) || die "couldn't download the dotfiles (check your connection and run this again)"
     warn "download failed, trying again ($((try + 1))/3)"; sleep 3
   done
@@ -372,6 +383,7 @@ backed_up=0
 for rel in "${LINKS[@]}"; do
   target="$HOME/$rel"
   [[ -e $target || -L $target ]] || continue
+  [[ -e $DOTFILES_DIR/$rel ]] || continue   # nothing to put in its place: yours stays
   # already linked to these dotfiles? nothing to back up
   if [[ -L $target && $(readlink -f "$target") == "$DOTFILES_DIR/"* ]]; then continue; fi
   if [[ -d $target && ! -L $target ]] && [[ -z $(find "$target" -mindepth 1 ! -type d ! -lname "$DOTFILES_DIR/*" -print -quit) ]]; then
