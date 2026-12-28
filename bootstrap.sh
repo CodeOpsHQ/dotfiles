@@ -28,6 +28,7 @@
 #          --yes (no questions: use defaults, and yes to the tools from outside your distro's packages)
 #          --no-gui (skip Ghostty and the Nerd Font)
 set -euo pipefail
+{ # one block, so bash reads the whole script before it runs any of it: a download that breaks halfway does nothing
 USER=${USER:-$(id -un)}
 # a stalled download (bad Wi-Fi, a slow mirror) gives up after 30 s instead of hanging forever
 export GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=30
@@ -48,6 +49,7 @@ LINKS=(
   .config/oh-my-posh
   .config/nvim
   .config/tmux/tmux.conf
+  .config/tmux/layouts/app.window.sh
   .config/ghostty
   .config/kitty
   .config/lazygit
@@ -57,6 +59,7 @@ LINKS=(
 # Tools from GitHub, used only when your distro has no version that works, and only after you say yes.
 # Fixed versions, tested with this config. The checksums are the ones GitHub shows on each release page.
 NVIM_MIN=0.13      NVIM_VERSION=0.13.0
+TMUX_MIN=3.8       TMUX_VERSION=3.8a
 TS_MIN=0.26.1      TS_VERSION=0.27.3
 GH_MIN=2.47
 LAZYGIT_VERSION=0.69.0
@@ -64,6 +67,8 @@ case $(uname -m) in
   x86_64)
     NVIM_FILE=nvim-linux-x86_64.tar.gz
     NVIM_SHA=c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0
+    TMUX_FILE=tmux-$TMUX_VERSION-linux-x86_64.tar.gz
+    TMUX_SHA=246a351ab97115f5ed73b76e34cf483e7fdfbee36ba0b1d2ccac6b3210b59c20
     TS_FILE=tree-sitter-cli-linux-x64.zip
     TS_SHA=89ec9033f64b5880b46a15b3cc00c4683ac08f649315b79c88c43a3c65a374d2
     LAZYGIT_FILE=lazygit_${LAZYGIT_VERSION}_linux_x86_64.tar.gz
@@ -71,11 +76,13 @@ case $(uname -m) in
   aarch64|arm64)
     NVIM_FILE=nvim-linux-arm64.tar.gz
     NVIM_SHA=2b7008f7f7dbf794b5d9e9a21422d629b4e46df98954b67eca1e0700c21f98b8
+    TMUX_FILE=tmux-$TMUX_VERSION-linux-arm64.tar.gz
+    TMUX_SHA=8ded7724c932105d36caa6a3ba841f9dd4f31ae825c4c5e1edce8fd9a30ecca2
     TS_FILE=tree-sitter-cli-linux-arm64.zip
     TS_SHA=9dae6d93f89b8b436dc117e87b5cc45fbbb425b2188c24b0e70df369eebecc3b
     LAZYGIT_FILE=lazygit_${LAZYGIT_VERSION}_linux_arm64.tar.gz
     LAZYGIT_SHA=ab0770a6fc15f30642f0840b7fa36c50f718b153c4c1d5f81516249b8b3f6f93 ;;
-  *) NVIM_FILE="" TS_FILE="" LAZYGIT_FILE="" ;;
+  *) NVIM_FILE="" TMUX_FILE="" TS_FILE="" LAZYGIT_FILE="" ;;
 esac
 
 PROMPT_CHOICE="" GIT_NAME="" GIT_EMAIL="" ASSUME_YES=0 GUI=auto
@@ -119,6 +126,7 @@ installed_version() {  # the version you have now ("" if it isn't installed)
   local out=""
   case $1 in
     nvim|tree-sitter|gh) have "$1" && out=$("$1" --version 2>/dev/null || true) ;;
+    tmux) have tmux && out=$(tmux -V 2>/dev/null || true) ;;
   esac
   grep -oE '[0-9]+(\.[0-9]+)+' <<<"$out" | head -n1 || true
 }
@@ -195,6 +203,7 @@ check_tool() {  # check_tool key name command package minimum source
   OUTSIDE+=("$key|$name|${v:-none}|${min:+$min+}|$source")
 }
 check_tool nvim    "Neovim"      nvim        neovim          "$NVIM_MIN" "${NVIM_FILE:+github.com/neovim/neovim}"
+check_tool tmux    "tmux"        tmux        tmux            "$TMUX_MIN" "${TMUX_FILE:+github.com/tmux/tmux-builds}"
 check_tool ts      "tree-sitter" tree-sitter tree-sitter-cli "$TS_MIN"   "${TS_FILE:+github.com/tree-sitter/tree-sitter}"
 check_tool lazygit "LazyGit"     lazygit     lazygit         ""          "${LAZYGIT_FILE:+github.com/jesseduffield/lazygit}"
 if [[ $DISTRO == ubuntu ]]; then
@@ -254,6 +263,9 @@ extra=()
 [[ ${USE[lazygit]} == package ]]       && extra+=(lazygit)
 [[ ${USE[gh]} == package ]]            && extra+=(gh)
 [[ ${USE[ghostty]:-} == package ]]     && extra+=(ghostty)
+if ((GUI)) && ! have notify-send; then   # tmux's message when a long command ends
+  if [[ $DISTRO == fedora ]]; then extra+=(libnotify); else extra+=(libnotify-bin); fi
+fi
 if [[ $DISTRO == fedora ]]; then
   have npm || extra+=(nodejs nodejs-npm)
   quiet $SUDO dnf install -y zsh git tmux fzf zoxide bat ripgrep fd-find podman gcc \
@@ -307,6 +319,12 @@ install_nvim() {
   download "https://github.com/neovim/neovim/releases/download/v$NVIM_VERSION/$NVIM_FILE" "$NVIM_SHA" "$TMP/nvim.tar.gz" &&
     unpack "$TMP/nvim.tar.gz" "$dir" --strip-components=1 &&
     "$dir/bin/nvim" --version >/dev/null && link_bin "$dir/bin/nvim" nvim
+}
+install_tmux() {  # the tmux project's own builds: one file, no libraries needed
+  local dir="$OPT_DIR/tmux-$TMUX_VERSION"
+  download "https://github.com/tmux/tmux-builds/releases/download/v$TMUX_VERSION/$TMUX_FILE" "$TMUX_SHA" "$TMP/tmux.tar.gz" &&
+    unpack "$TMP/tmux.tar.gz" "$dir" &&
+    "$dir/tmux" -V >/dev/null && link_bin "$dir/tmux" tmux
 }
 install_ts() {
   local dir="$OPT_DIR/tree-sitter-$TS_VERSION"
@@ -379,6 +397,17 @@ fi
 
 # ---------------------------------------------------------------- 4. backup + links
 step "Backing up your current configs"
+# Tmuxifier's layouts have their own folder now. The first time, copy yours out of the plugin's folder, so they still load
+if [[ ! -d $HOME/.config/tmux/layouts ]]; then
+  copied=0
+  for f in "$HOME"/.config/tmux/plugins/tmuxifier/layouts/*.{window,session}.sh; do
+    [[ -f $f ]] || continue
+    mkdir -p "$HOME/.config/tmux/layouts"
+    cp "$f" "$HOME/.config/tmux/layouts/"
+    copied=$((copied + 1))
+  done
+  if ((copied)); then info "your Tmuxifier layouts ($copied): copied to ~/.config/tmux/layouts"; fi
+fi
 backed_up=0
 for rel in "${LINKS[@]}"; do
   target="$HOME/$rel"
@@ -463,7 +492,8 @@ info "${GIT_NAME:-"(no name set)"} <${GIT_EMAIL:-"no email set"}>, default branc
 step "Plugins"
 TPM="$HOME/.config/tmux/plugins/tpm"
 [[ -d $TPM ]] || git clone -q --depth 1 https://github.com/tmux-plugins/tpm "$TPM"
-if timeout 300 "$TPM/bin/install_plugins" >/dev/null 2>&1; then
+# in a tmux server of its own: a tmux you already have running doesn't know the new config yet
+if env -u TMUX TMUX_TMPDIR="$TMP" timeout 300 "$TPM/bin/install_plugins" >/dev/null 2>&1; then
   info "tmux plugins"
 else
   warn "tmux plugins: some didn't install; press Ctrl-Space then I inside tmux to finish"
@@ -494,6 +524,11 @@ fi
 printf '\n%s✓ dev environment ready%s\n' "$green$bold" "$reset"
 printf '  Start a new terminal, or run: exec zsh\n'
 if ((backed_up)); then printf '  Your old configs are in %s\n' "${BACKUP_DIR/#$HOME/~}"; fi
+# an older tmux that is still running stays the old one until its last session is closed
+running=$(tmux display-message -p '#{version}' 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)+' | head -n1 || true)
+if [[ -n $running ]] && ! ver_ge "$running" "$TMUX_MIN" && ver_ge "$(installed_version tmux)" "$TMUX_MIN"; then
+  printf '  tmux %s is still running: the new one starts when you have closed all your tmux sessions\n' "$running"
+fi
 
 if ((NVIM_OK)); then
   printf '\n  Neovim %s: the first start downloads the plugins; then run :MasonToolsInstall once\n' "$(installed_version nvim)"
@@ -501,10 +536,11 @@ else
   printf '\n  %s!%s Neovim: this config needs %s or newer, so it was not linked; your own Neovim config was not touched\n' "$yellow" "$reset" "$NVIM_MIN"
 fi
 missing=0
-for key in nvim ts lazygit gh ghostty font; do
+for key in nvim tmux ts lazygit gh ghostty font; do
   [[ ${USE[$key]:-} == skip || ${USE[$key]:-} == failed ]] || continue
   case $key in
     nvim)    why="no Neovim setup from these dotfiles" ;;
+    tmux)    why="$TMUX_MIN or newer, for floating panes and the message when a command ends"; NAMES[tmux]="newer tmux" ;;
     ts)      why="Neovim can't install new language parsers" ;;
     lazygit) why="Space l g in Neovim won't open it" ;;
     gh)      why="no gh command" ;;
@@ -517,3 +553,4 @@ for key in nvim ts lazygit gh ghostty font; do
 done
 if ((missing)); then printf '  To add them later, run this script again.\n'; fi
 exit 0
+}
