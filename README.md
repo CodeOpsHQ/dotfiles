@@ -49,10 +49,10 @@ The tmux prefix is `Ctrl + Space`. The first four rows need tmux 3.8; in an olde
 | prefix `Tab` / `Shift + Tab` | every window / every session, type to search |
 | `Ctrl + h/j/k/l` | move through Neovim splits and tmux panes |
 | prefix `Ctrl + l` | clear the screen |
-| `Super` + `` ` `` (Sway) | Ghostty's quick terminal, from any app. Needs Ghostty 1.4 or newer, and it has to be running |
+| `Super` + `` ` `` (Sway) | Ghostty's quick terminal, from any app, also over a full-screen one. Needs Ghostty 1.4 or newer. If nothing happens, open Ghostty once |
 | `Esc`, then `v` `v` | open the command you're typing in Neovim |
 
-- **A message when a command is done:** if it took 10 seconds or more and you're not looking at it (you're in another tmux window or session, or you detached), you get a desktop message with the time and the exit code. It needs tmux 3.8 and `notify-send` (`libnotify`, on Ubuntu `libnotify-bin`). All three prompts send tmux the marks it needs.
+- **A message when a command is done:** if it took 10 seconds or more and you're not looking at it (you're in another tmux window or session, in another app, or you detached), you get a desktop message with the time and the exit code. It needs tmux 3.8 and `notify-send` (`libnotify`, on Ubuntu `libnotify-bin`). All three prompts send tmux the marks it needs.
 - **One command opens a project:** `tmuxifier load-window app` runs [`~/.config/tmux/layouts/app.window.sh`](.config/tmux/layouts/app.window.sh). Copy that file for your own projects.
 - **tmux 3.8:** Fedora and Arch have it. On Ubuntu the script above offers it; on other systems, `brew install tmux`.
 
