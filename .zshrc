@@ -382,7 +382,8 @@ if (( $+commands[fzf] )); then
   fi
 fi
 
-# Tmuxifier (only if installed)
+# Tmuxifier (only if installed). Your window layouts are in ~/.config/tmux/layouts
+export TMUXIFIER_LAYOUT_PATH="$HOME/.config/tmux/layouts"
 (( $+commands[tmuxifier] )) && eval "$(tmuxifier init -)"
 
 # Zoxide: keep this last (zoxide warns when it isn't initialized at the end of ~/.zshrc)

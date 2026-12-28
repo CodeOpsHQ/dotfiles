@@ -15,10 +15,13 @@ autoload -Uz add-zsh-hook add-zle-hook-widget
 zmodload zsh/datetime
 
 # Command duration in p10k's format ("6s", "1m 5s", "2h 0m 3s"), shown from 5 s.
-_dotfiles_cmd_start() { _dotfiles_t0=$EPOCHREALTIME; }
+# The invisible marks (OSC 133; C = start, D = end + exit code) are for the "done" message in tmux.conf.
+_dotfiles_cmd_start() { _dotfiles_t0=$EPOCHREALTIME; print -n '\e]133;C\a'; }
 _dotfiles_cmd_duration() {
+  local code=$?
   unset DOTFILES_CMD_DURATION
   [[ -n $_dotfiles_t0 ]] || return
+  print -n "\e]133;D;$code\a"
   local elapsed=$(( EPOCHREALTIME - _dotfiles_t0 )); unset _dotfiles_t0
   (( elapsed >= 5 )) || return
   local -i t=$(( elapsed + 0.5 )) d h m s
