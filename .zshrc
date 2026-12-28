@@ -36,6 +36,9 @@ if [[ $DOTFILES_PROMPT == powerlevel10k ]]; then
   zinit ice depth=1; zinit light romkatv/powerlevel10k
 fi
 
+# The editor for long commands (Esc, then v v). zsh-vi-mode reads this while it loads, so it has to come first
+ZVM_VI_EDITOR=nvim
+
 # Add in zsh plugins
 zinit light zsh-users/zsh-syntax-highlighting
 zinit light zsh-users/zsh-completions
