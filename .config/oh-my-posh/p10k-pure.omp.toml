@@ -15,6 +15,8 @@
 
 console_title_template = '{{ .Folder }}'
 version = 4
+# invisible marks (OSC 133) when a command starts and ends: tmux.conf uses them for the "done" message
+shell_integration = true
 
 [transient_prompt]
   template = '❯ '

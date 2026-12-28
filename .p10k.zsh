@@ -169,6 +169,10 @@
   #               typed after changing current working directory.
   typeset -g POWERLEVEL9K_TRANSIENT_PROMPT=always
 
+  # Invisible marks (OSC 133) when a command starts and ends, so tmux knows how long it took and if it failed.
+  # tmux.conf uses them for the "done" message.
+  typeset -g POWERLEVEL9K_TERM_SHELL_INTEGRATION=true
+
   # Instant prompt mode.
   #
   #   - off:     Disable instant prompt. Choose this if you've tried instant prompt and found

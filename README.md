@@ -26,15 +26,35 @@ It's safe to run again. Options: `--prompt powerlevel10k|starship|oh-my-posh`, `
 | Tool | When | From |
 |---|---|---|
 | Neovim | your packages have a version older than 0.13 (every Ubuntu release today) | [neovim/neovim](https://github.com/neovim/neovim/releases) |
+| tmux | older than 3.8 (every Ubuntu release today) | [tmux/tmux-builds](https://github.com/tmux/tmux-builds/releases), the tmux project's own builds |
 | tree-sitter CLI | older than 0.26.1 | [tree-sitter/tree-sitter](https://github.com/tree-sitter/tree-sitter/releases) |
 | LazyGit | not in your packages (Ubuntu 24.04) | [jesseduffield/lazygit](https://github.com/jesseduffield/lazygit/releases) |
 | GitHub CLI | older than 2.47 (Ubuntu) | its official apt repo, [cli.github.com](https://cli.github.com) |
 | Hack Nerd Font | on a desktop | [ryanoasis/nerd-fonts](https://github.com/ryanoasis/nerd-fonts/releases) |
 | Ghostty | on a Fedora desktop | COPR `scottames/ghostty`, a community package |
 
-Neovim, tree-sitter and LazyGit are checked against their official checksums and go to `~/.local`, so your system's own versions stay as they are. Say no to Neovim and your current Neovim config isn't touched.
+Neovim, tmux, tree-sitter and LazyGit are checked against their official checksums and go to `~/.local`, so your system's own versions stay as they are. Say no to Neovim and your current Neovim config isn't touched. Say no to tmux and everything still works, just without floating panes and the message below.
 
 Switch prompts later: `echo starship > ~/.local/state/dotfiles/prompt` (or `powerlevel10k`, `oh-my-posh`), then open a new terminal.
+
+## The terminal: Ghostty, Zsh and tmux
+
+The tmux prefix is `Ctrl + Space`. The first four rows need tmux 3.8; in an older one, `*` opens a popup.
+
+| Keys | What they do |
+|---|---|
+| prefix `*` | a floating terminal |
+| prefix `W` | a small floating terminal in the top right corner, for tests or logs |
+| prefix `;` / `z` / `@` | jump in and out / hide and show / float or normal split |
+| prefix `Tab` / `Shift + Tab` | every window / every session, type to search |
+| `Ctrl + h/j/k/l` | move through Neovim splits and tmux panes |
+| prefix `Ctrl + l` | clear the screen |
+| `Super` + `` ` `` (Sway) | Ghostty's quick terminal, from any app. Needs Ghostty 1.4 or newer, and it has to be running |
+| `Esc`, then `v` `v` | open the command you're typing in Neovim |
+
+- **A message when a command is done:** if it took 10 seconds or more and you're not looking at it (you're in another tmux window or session, or you detached), you get a desktop message with the time and the exit code. It needs tmux 3.8 and `notify-send` (`libnotify`, on Ubuntu `libnotify-bin`). All three prompts send tmux the marks it needs.
+- **One command opens a project:** `tmuxifier load-window app` runs [`~/.config/tmux/layouts/app.window.sh`](.config/tmux/layouts/app.window.sh). Copy that file for your own projects.
+- **tmux 3.8:** Fedora and Arch have it. On Ubuntu the script above offers it; on other systems, `brew install tmux`.
 
 ## Manual install with GNU Stow
 
