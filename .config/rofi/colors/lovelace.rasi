@@ -13,4 +13,7 @@
     selected:       #79E6F3FF;
     active:         #5ADECDFF;
     urgent:         #F37F97FF;
+    card:           #282A36FF;
+    accent:         #79E6F3FF;
+    dim:            #FDFDFD80;
 }

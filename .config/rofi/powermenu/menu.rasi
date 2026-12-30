@@ -23,11 +23,6 @@ configuration {
     show-icons:                  false;
 }
 
-* {
-    card:                        #1F2335FF;
-    dim:                         #C0CAF580;
-}
-
 /*****----- Window: small centered panel -----*****/
 window {
     location:                    center;
