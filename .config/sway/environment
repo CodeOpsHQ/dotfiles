@@ -1,0 +1,3 @@
+# Fedora's start-sway reads this file before it starts Sway. Without it, Sway can't find programs in ~/.local/bin
+# (autotiling, for example), because a login screen doesn't add that folder.
+PATH="$HOME/.local/bin:$PATH"

@@ -116,7 +116,7 @@ while true; do
     # Each block must go on its own line: rofi's parser reads a quoted
     # string up to the last quote on the line.
     if is_paused; then
-        dnd_btn="button-dnd { content: \"$ICON_BELL_OFF  DND on\"; background-color: #F7768EFF; text-color: #15161EFF; }"
+        dnd_btn="button-dnd { content: \"$ICON_BELL_OFF  DND on\"; background-color: @urgent; text-color: @background; }"
     else
         dnd_btn="button-dnd { content: \"$ICON_BELL  DND off\"; }"
     fi

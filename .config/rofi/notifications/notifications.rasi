@@ -18,13 +18,6 @@
 
 @import "../launchers/launcher.rasi"
 
-/* Extra Tokyo Night shades used only here */
-* {
-    accent:                      #7AA2F7FF;
-    card:                        #1F2335FF;
-    dim:                         #C0CAF580;
-}
-
 /*****----- Window: panel in the top-right corner -----*****/
 window {
     location:                    north east;
