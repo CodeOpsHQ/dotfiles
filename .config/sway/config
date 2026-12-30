@@ -16,3 +16,7 @@ include "${XDG_CONFIG_HOME:-$HOME/.config}/sway/config.d/*.conf"
 
 # include default sway config
 include '$(/usr/libexec/sway/layered-include "/usr/share/sway/config.d/*.conf" "/etc/sway/config.d/*.conf")'
+
+# include your own settings for this machine (bootstrap.sh --desktop writes this file once and never changes it).
+# read last, so they win over everything above
+include "${XDG_CONFIG_HOME:-$HOME/.config}/sway/local.conf"
